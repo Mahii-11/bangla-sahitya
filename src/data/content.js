@@ -1,11 +1,11 @@
 export const NAV_LINKS = [
-  { id: 'home', label: 'হোম', href: '#home' },
-  { id: 'about', label: 'আমাদের সম্পর্কে', href: '#about' },
-  { id: 'events', label: 'ইভেন্টসমূহ', href: '#events' },
-  { id: 'blog', label: 'ব্লগ', href: '#blog' },
-  { id: 'sponsor', label: 'হন স্পন্সর', href: '#sponsor' },
-  { id: 'volunteer', label: 'স্বেচ্ছাসেবী হন', href: '#volunteer' },
-  { id: 'contact', label: 'যোগাযোগ করুন', href: '#contact' },
+  { label: 'হোম', to: '/' },
+  { label: 'আমাদের সম্পর্কে', to: '/about' },
+  { label: 'ইভেন্টসমূহ', to: '/events' },
+  { label: 'ব্লগ', to: '/blogs' },
+  { label: 'হন স্পন্সর', to: '/sponsor' },
+  { label: 'স্বেচ্ছাসেবী হন', to: '/volunteer' },
+  { label: 'যোগাযোগ করুন', to: '/contact' },
 ];
 
 export const FEATURES_DATA = [
@@ -110,10 +110,10 @@ export const BLOG_POSTS_DATA = [
 ];
 
 export const QUICK_LINKS = [
-  { label: 'হোম', href: '#home' },
-  { label: 'আমাদের সম্পর্কে', href: '#about' },
-  { label: 'ইভেন্টসমূহ', href: '#events' },
-  { label: 'ব্লগ', href: '#blog' },
+  { label: 'হোম', href: '/' },
+  { label: 'আমাদের সম্পর্কে', href: '/about' },
+  { label: 'ইভেন্টসমূহ', href: '/events' },
+  { label: 'ব্লগ', href: '/blog' },
   { label: 'হন স্পন্সর', href: '#sponsor' },
   { label: 'স্বেচ্ছাসেবী হন', href: '#volunteer' },
   { label: 'যোগাযোগ করুন', href: '#contact' },
