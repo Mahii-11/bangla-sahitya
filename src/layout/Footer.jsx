@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { 
   FaFacebookF, 
   FaInstagram, 
@@ -8,8 +9,41 @@ import {
   FaGlobe, 
   FaLock 
 } from 'react-icons/fa';
+import { getSettings } from '../services/api';
+import FooterSkeleton from '../loader/FooterSkeleton';
 
 const Footer = () => {
+
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        setLoading(true);
+        const data = await getSettings();
+        setSettings(data);
+      } catch (error) {
+        console.error("Error loading Settings Data", error);
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadSettings()
+
+  }, [])
+
+
+ if(loading) return <FooterSkeleton />
+
+
+
+
+
+
+
+
   return (
     <footer className="bg-[#0b331e] text-gray-200 text-sm font-sans pt-10 pb-4 px-4 md:px-12 relative overflow-hidden">
       {/* Main Container */}
@@ -45,14 +79,14 @@ const Footer = () => {
           <div className="flex flex-col items-start space-y-4">
             <div className="w-20 h-20">
               <img 
-                src="/images/logo.png" 
+                src={settings.logo}
                 alt="Left Logo" 
                 className="w-full h-full object-contain" 
               />
             </div>
             <h3 className="font-semibold text-lg text-white">সংযুক্ত থাকুন</h3>
             <p className="text-xs text-gray-300 leading-relaxed">
-              ইভেন্ট, ব্লগ ও সুযোগ-সুবিধার সব আপডেট সবার আগে পেতে আমাদের সাথে থাকুন।
+              {settings.supporting_text}
             </p>
             {/* Social Icons */}
             <div className="flex space-x-3 pt-2">
@@ -89,7 +123,7 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-yellow-500 mb-4 text-base">ইভেন্টসসমূহ</h4>
             <ul className="space-y-2 text-xs text-gray-300 mb-6">
-              <li><a href="#" className="hover:text-white">বাংলা সাহিত্য উৎসব ২০২৭ (ওয়াশিংটন ডিসি)</a></li>
+              <li><a href="#" className="hover:text-white">{settings.logo_title}</a></li>
               <li><a href="#" className="hover:text-white">কর্মশালা ও সেশন</a></li>
               <li><a href="#" className="hover:text-white">সাংস্কৃতিক অনুষ্ঠান</a></li>
               <li><a href="#" className="hover:text-white">বইমেলা</a></li>
@@ -100,33 +134,33 @@ const Footer = () => {
              <h4 className="font-semibold text-yellow-500 mb-3 text-base">যোগাযোগ করুন</h4>
               <ul className="space-y-2 text-xs text-gray-300">
               <li className="flex items-center gap-2">
-                <FaMapMarkerAlt className="text-gray-400" /> Washington DC, USA
+                <FaMapMarkerAlt className="text-gray-400" /> {settings.address}
               </li>
               <li className="flex items-center gap-2">
-                <FaEnvelope className="text-gray-400" /> info@banglalitfest.org
+                <FaEnvelope className="text-gray-400" /> {settings.email}
               </li>
               <li className="flex items-center gap-2">
-                <FaPhoneAlt className="text-gray-400" /> +1 (202) 555-0188
+                <FaPhoneAlt className="text-gray-400" /> {settings.phone}
               </li>
               <li className="flex items-center gap-2">
-                <FaGlobe className="text-gray-400" /> www.banglalitfest.org
+                <FaGlobe className="text-gray-400" /> {settings.website}
               </li>
             </ul>
           </div>
           
           <div className="flex flex-col items-start space-y-4">
             <div className="w-36 h-auto">
-              <img src="/images/logo.png" alt="Festival Logo" className="w-full h-auto object-contain" />
+              <img src={settings.logo} alt="Festival Logo" className="w-full h-auto object-contain" />
             </div>
             <p className="text-xs text-gray-300 leading-relaxed">
-              বাংলা ভাষা ও সাহিত্যের প্রচারে, সংস্কৃতির ঐতিহ্য ধরে রাখার আমাদের অঙ্গীকার।
+              {settings.tagline}
             </p>
           </div>
         </div>
 
         {/* Bottom Copyright Section */}
         <div className="border-t border-emerald-800/40 pt-4 text-center text-xs text-gray-400">
-          © ২০২৫ বাংলা সাহিত্য উৎসব। সর্বস্বত্ব সংরক্ষিত।
+          {settings.copyright}
         </div>
       </div>
     </footer>

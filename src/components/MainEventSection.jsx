@@ -1,10 +1,34 @@
 import { motion } from 'motion/react';
 import { Calendar, MapPin, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { getMainEvent } from '../services/api';
+import MainEventSkeleton from '../loader/MainEventSkeleton';
 
 export const MainEventSection = ({
   onSaveDateClick,
   onEventDetailsClick,
 }) => {
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadMainEvent = async () => {
+      try {
+        setLoading(true);
+        const data = await getMainEvent();
+        setEvent(data);
+      } catch (error) {
+        console.error("Error loading Main Event data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadMainEvent();
+  }, []);
+
+  if (loading) return <MainEventSkeleton />;
+
   return (
     <section id="events" className="py-10 sm:py-14 bg-[#F8F5F0]">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
@@ -20,9 +44,12 @@ export const MainEventSection = ({
           >
             {/* Background Image */}
             <img 
-              src="/images/Washington DC Jefferson Memorial with Cherry Blossoms.jpg" 
-              alt="Washington DC Jefferson Memorial with Cherry Blossoms"
+              src={event.image || "/images/Washington DC Jefferson Memorial with Cherry Blossoms.jpg"} 
+              alt={event.title || "Main Event"}
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              onError={(e) => {
+                e.currentTarget.src = "/images/Washington DC Jefferson Memorial with Cherry Blossoms.jpg";
+              }}
             />
             
             {/* Frosted Glass Inset Card */}
@@ -34,26 +61,28 @@ export const MainEventSection = ({
               
               {/* Event Title */}
               <h3 className="text-xl sm:text-2xl font-serif-bn font-bold text-gray-900 leading-tight mb-2">
-                বাংলা সাহিত্য উৎসব ২০২৭
+                {event.title}
               </h3>
               
               {/* Location */}
               <p className="text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                ওয়াশিংটন ডিসি
+                {event.location}
               </p>
               
               {/* Dates */}
               <p className="text-xs sm:text-sm font-bold text-gray-900 mb-4">
-                ১৮, ১৯, ২০ মে ২০২৭
+                {event.date}
               </p>
 
               {/* Save Date Button */}
-              <button
-                onClick={onSaveDateClick}
-                className="bg-[#C81E1E] hover:bg-[#A71919] active:scale-[0.98] text-white w-full py-2.5 sm:py-3 text-xs sm:text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
-              >
-                তারিখটি সংরক্ষণ করুন
-              </button>
+              {event.save_date_text && (
+                <button
+                  onClick={() => onSaveDateClick && onSaveDateClick(event)}
+                  className="bg-[#C81E1E] hover:bg-[#A71919] active:scale-[0.98] text-white w-full py-2.5 sm:py-3 text-xs sm:text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
+                >
+                  {event.save_date_text}
+                </button>
+              )}
             </div>
           </motion.div>
 
@@ -65,51 +94,57 @@ export const MainEventSection = ({
             transition={{ duration: 0.6 }}
             className="flex flex-col justify-center text-left md:pr-6 lg:pr-10"
           >
-            {/* Eyebrow Label */}
-            <p className="text-[#C81E1E] text-xs font-bold uppercase tracking-wider mb-2">
-              আসছে আমাদের প্রধান ইভেন্ট
-            </p>
+            {/* Eyebrow Label / Badge */}
+            {event.badge && (
+              <p className="text-[#C81E1E] text-xs font-bold uppercase tracking-wider mb-2">
+                {event.badge}
+              </p>
+            )}
 
             {/* Main Event Title */}
             <h2 className="text-3xl sm:text-4xl font-serif-bn font-bold text-gray-900 leading-tight mb-2">
-              বাংলা সাহিত্য উৎসব ২০২৭
+              {event.title}
             </h2>
             
-            {/* Location */}
+            {/* Full Location */}
             <p className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">
-              ওয়াশিংটন ডিসি, যুক্তরাষ্ট্র
+              {event.full_location || event.location}
             </p>
 
             {/* Description */}
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-body-bn mb-6 max-w-lg">
-              তিন দিনব্যাপী সাহিত্য, সংস্কৃতি ও সম্প্রদায়ের মিলনমেলা—শব্দে, সুরে, গল্পে আমাদের ঐক্য ও ভালোবাসার উদযাপন।
+              {event.description}
             </p>
 
             {/* Metadata (Icons + Text) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mb-8 text-xs sm:text-sm text-gray-700 font-medium">
               <div className="flex items-center gap-2.5">
                 <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#C81E1E]" />
-                <span>১৮, ১৯, ২০ মে ২০২৭</span>
+                <span>{event.date}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-[#C81E1E]" />
-                <span>ওয়াশিংটন ডিসি, যুক্তরাষ্ট্র</span>
+                <span>{event.full_location || event.location}</span>
               </div>
-              <div className="flex items-center gap-2.5 sm:col-span-2">
-                <Users className="w-4 h-4 sm:w-5 sm:h-5 text-[#C81E1E]" />
-                <span>লেখক, কবি, শিল্পী ও কমিউনিটি</span>
-              </div>
+              {event.attendees && (
+                <div className="flex items-center gap-2.5 sm:col-span-2">
+                  <Users className="w-4 h-4 sm:w-5 sm:h-5 text-[#C81E1E]" />
+                  <span>{event.attendees}</span>
+                </div>
+              )}
             </div>
 
-            {/* Dark Action Button */}
-            <div>
-              <button
-                onClick={onEventDetailsClick}
-                className="bg-[#064E3B] hover:bg-[#065F46] active:scale-[0.98] text-white inline-flex items-center gap-2 px-6 sm:px-7 py-3 text-xs sm:text-sm font-semibold rounded-xl shadow-md transition-all cursor-pointer"
-              >
-                ইভেন্টের বিস্তারিত দেখুন <span>→</span>
-              </button>
-            </div>
+            {/* Main Action Button */}
+            {event.button_text && (
+              <div>
+                <button
+                  onClick={() => onEventDetailsClick && onEventDetailsClick(event)}
+                  className="bg-[#064E3B] hover:bg-[#065F46] active:scale-[0.98] text-white inline-flex items-center gap-2 px-6 sm:px-7 py-3 text-xs sm:text-sm font-semibold rounded-xl shadow-md transition-all cursor-pointer"
+                >
+                  {event.button_text}
+                </button>
+              </div>
+            )}
           </motion.div>
 
         </div>

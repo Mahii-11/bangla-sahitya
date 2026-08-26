@@ -1,7 +1,37 @@
 import { motion } from 'motion/react';
-import { BLOG_POSTS_DATA } from '../data/content';
+import { useEffect, useState } from 'react';
+import { getBlogPost } from '../services/api';
+import { Link } from 'react-router';
+import BlogSkeleton from '../loader/BlogSkeleton';
 
-export const BlogSection = ({ onPostSelect, onViewAllClick }) => {
+export const BlogSection = ({ onPostSelect }) => {
+
+  const [blog, setBlog] = useState([]);
+  const [loading, setLoading] = useState(true);
+   
+  useEffect(() => {
+      const loadHero = async () => {
+        try {
+          setLoading(true);
+          const data = await getBlogPost();
+          setBlog(data);
+        } catch (error) {
+          console.error("Error loading About Hero data", error);
+        } finally {
+          setLoading(false);
+        }
+      };
+  
+      loadHero();
+    }, []);
+
+
+
+
+    if (loading) return <BlogSkeleton />
+
+
+
   return (
     <section id="blog" className="py-10 sm:py-12 bg-white/40 border-t border-[#13211C]/10">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
@@ -16,18 +46,19 @@ export const BlogSection = ({ onPostSelect, onViewAllClick }) => {
           </div>
 
           {/* View All Link */}
-          <button
+          <Link to="/blogs">
+            <button
             id="view-all-blogs-link"
-            onClick={onViewAllClick}
             className="text-xs sm:text-sm font-bold text-[#A02D22] hover:opacity-80 transition-opacity cursor-pointer"
           >
             সবগুলো দেখুন →
           </button>
+          </Link>
         </div>
 
         {/* 4 Cards Grid in Geometric Balance */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {BLOG_POSTS_DATA.map((post, index) => (
+          {blog.map((post, index) => (
             <motion.article
               key={post.id}
               initial={{ opacity: 0, y: 15 }}

@@ -20,7 +20,6 @@ import { NAV_LINKS } from '../data/content';
 export const Header = ({ onJoinClick }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  
   const getNavIcon = (to, isActive) => {
     const iconClass = `w-5 h-5 flex-shrink-0 ${isActive ? 'text-[#A02D22]' : 'text-[#13211C]/70'}`;
     switch (to) {
@@ -57,7 +56,8 @@ export const Header = ({ onJoinClick }) => {
     return createPortal(
       <AnimatePresence>
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-[9999] lg:hidden">
+          /* UPDATE 1: lg:hidden -> md:hidden */
+          <div className="fixed inset-0 z-[9999] md:hidden">
             {/* Dark Backdrop Overlay */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -194,27 +194,29 @@ export const Header = ({ onJoinClick }) => {
     );
   };
 
-  return (
+  
+   return (
     <header className="sticky top-0 z-40 bg-[#FDF9F0] backdrop-blur-md border-b border-[#13211C]/5 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+        <div className="flex items-center justify-between h-20 gap-2">
           
-          <Link to="/" className="flex items-center group cursor-pointer" id="brand-logo-link">
+          {/* Logo Section */}
+          <Link to="/" className="flex items-center group cursor-pointer flex-shrink-0" id="brand-logo-link">
             <img 
               src="/images/logo.png" 
               alt="Jaipur Literature Festival Logo" 
-              className="h-28 sm:h-32 w-auto object-contain drop-shadow-md" 
+              className="h-20 md:h-24 lg:h-32 w-auto object-contain drop-shadow-md" 
             />
           </Link>
 
-          {/* Center: Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8 text-[15px] font-medium font-serif-bn">
+          {/* Center: Desktop/Tablet Navigation Links */}
+          <nav className="hidden md:flex items-center space-x-1.5 md:space-x-3.5 lg:space-x-6 xl:space-x-8 text-[12px] md:text-[13px] lg:text-[15px] font-medium font-serif-bn flex-shrink min-w-0">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `relative py-2 transition-colors cursor-pointer ${
+                  `relative py-2 transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#C92C23] font-bold'
                       : 'text-[#13211C] hover:text-[#C92C23]'
@@ -237,25 +239,18 @@ export const Header = ({ onJoinClick }) => {
           </nav>
 
           {/* Right: CTA Action Button */}
-          <div className="hidden sm:flex items-center">
+          <div className="hidden sm:flex items-center flex-shrink-0 ml-1">
             <button
               id="header-join-button"
               onClick={onJoinClick}
-              className="bg-[#A02D22] hover:bg-[#8B2319] active:bg-[#741C14] text-white px-4 py-2 rounded-[8px] font-serif-bn font-semibold text-[12px] shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer"
+              className="bg-[#A02D22] hover:bg-[#8B2319] active:bg-[#741C14] text-white px-2.5 md:px-3 lg:px-4 py-2 rounded-[8px] font-serif-bn font-semibold text-[11px] md:text-[12px] shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer whitespace-nowrap"
             >
               যোগ দিন
             </button>
           </div>
 
           {/* Mobile Menu Controls */}
-          <div className="flex lg:hidden items-center gap-2.5">
-            <button
-              id="mobile-join-button"
-              onClick={onJoinClick}
-              className="sm:hidden bg-[#A02D22] text-white text-xs px-3.5 py-1.5 rounded-[6px] font-serif-bn font-semibold shadow-xs"
-            >
-              যোগ দিন
-            </button>
+          <div className="flex md:hidden items-center gap-2.5">
             <button
               id="mobile-menu-toggle"
               onClick={() => setMobileMenuOpen(true)}
@@ -270,5 +265,6 @@ export const Header = ({ onJoinClick }) => {
 
       {renderMobileDrawer()}
     </header>
+  
   );
 };

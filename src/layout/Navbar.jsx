@@ -11,7 +11,7 @@ export const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="flex items-center justify-between h-[75px]">
           
-          {/* Logo Section - Absolute Positioned to Pop Out Below Header */}
+          {/* Logo Section */}
           <div className="flex-shrink-0 flex items-center relative h-full">
             <a href="#" className="absolute top-2 left-0 z-10 transition-transform hover:scale-105">
               <img 
@@ -20,12 +20,11 @@ export const Navbar = () => {
                 className="h-28 sm:h-32 w-auto object-contain drop-shadow-md" 
               />
             </a>
-            {/* Empty spacer to preserve space in flexbox layout for the logo */}
-            <div className="w-24 sm:w-32"></div>
+            <div className="w-20 sm:w-28"></div>
           </div>
 
-          {/* Center Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-7 text-[15px] font-medium text-white/90">
+          {/* Center Navigation - sm:flex ব্যবহার করা হয়েছে যাতে 640px থেকেই মেনু দেখায় */}
+          <nav className="hidden sm:flex items-center space-x-2 md:space-x-4 lg:space-x-7 text-[13px] md:text-[15px] font-medium text-white/90">
             {NAV_LINKS.map((item) => (
               <div
                 key={item.label}
@@ -35,7 +34,7 @@ export const Navbar = () => {
               >
                 <a
                   href={item.href}
-                  className="flex items-center space-x-1 hover:text-pink-300 transition-colors"
+                  className="flex items-center space-x-1 hover:text-pink-300 transition-colors whitespace-nowrap"
                 >
                   <span>{item.label}</span>
                   {item.hasDropdown && (
@@ -64,19 +63,19 @@ export const Navbar = () => {
           </nav>
 
           {/* Right Action Button */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <a
-  href="#register"
-  className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-lg bg-[#FDF9F0] hover:bg-slate-100 text-red-600 font-serif font-bold text-sm tracking-wide shadow-md transition-all transform hover:scale-105"
->
-  <span>নিবন্ধন করুন</span>
-  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-</a>
+              href="#register"
+              className="inline-flex items-center space-x-1 sm:space-x-2 px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-[#FDF9F0] hover:bg-slate-100 text-red-600 font-serif font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all transform hover:scale-105 whitespace-nowrap"
+            >
+              <span>নিবন্ধন করুন</span>
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+            </a>
 
-            {/* Mobile menu toggle */}
+            {/* Mobile menu toggle - sm:hidden দেওয়া হয়েছে */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-md text-white hover:text-pink-300 focus:outline-none"
+              className="sm:hidden p-2 rounded-md text-white hover:text-pink-300 focus:outline-none"
               aria-label="Toggle navigation"
             >
               {mobileMenuOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
@@ -87,7 +86,7 @@ export const Navbar = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#240741] border-t border-purple-900 px-4 pt-4 pb-6 space-y-3">
+        <div className="sm:hidden bg-[#240741] border-t border-purple-900 px-4 pt-4 pb-6 space-y-3">
           {NAV_LINKS.map((item) => (
             <div key={item.label}>
               <a
