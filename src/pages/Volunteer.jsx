@@ -1,93 +1,37 @@
 import { useEffect, useState } from 'react';
 import VolunteerHero from "../components/VolunteerHero";
 import {
-  Users,
-  PenTool,
-  Camera,
-  Smartphone,
-  Palette,
-  HeartHandshake,
-  Star,
-  Award,
-  Medal,
-  Leaf,
-  ChevronDown,
-  ArrowRight,
-  Mail,
-  CheckCircle2,
-  HelpCircle
+  Users, PenTool, Camera, Smartphone, Palette, HeartHandshake,
+  Star, Award, Medal, Leaf, ChevronDown, ArrowRight, 
+  CheckCircle2, HelpCircle, Loader2, Upload, AlertCircle, X, FileText
 } from 'lucide-react';
-import { getTestimonial, getVolunteerRole, getWhyVolunteer } from '../services/api';
+import { getTestimonial, getVolunteerRole, getWhyVolunteer, submitVolunteerForm } from '../services/api';
 import VolunteerSkeleton from '../loader/VolunteerSkeleton';
 
-// Icon Map with Component, Default Text Color, and Default Background Class
 const ICON_MAP = {
-  Users: {
-    icon: Users,
-    iconColor: 'text-[#0F3E2E]',
-    bgColor: 'bg-[#EBF3EF]',
-    bgClass: 'bg-[#A02D22]'
-  },
-  PenTool: {
-    icon: PenTool,
-    iconColor: 'text-[#A02D22]',
-    bgColor: 'bg-[#FCEEEB]',
-    bgClass: 'bg-[#0F3E2E]'
-  },
-  Camera: {
-    icon: Camera,
-    iconColor: 'text-[#0F3E2E]',
-    bgColor: 'bg-[#EBF3EF]',
-    bgClass: 'bg-[#0F3E2E]'
-  },
-  Smartphone: {
-    icon: Smartphone,
-    iconColor: 'text-[#A02D22]',
-    bgColor: 'bg-[#FCEEEB]',
-    bgClass: 'bg-[#A02D22]'
-  },
-  Palette: {
-    icon: Palette,
-    iconColor: 'text-[#0F3E2E]',
-    bgColor: 'bg-[#EBF3EF]',
-    bgClass: 'bg-[#0F3E2E]'
-  },
-  HeartHandshake: {
-    icon: HeartHandshake,
-    iconColor: 'text-[#A02D22]',
-    bgColor: 'bg-[#FCEEEB]',
-    bgClass: 'bg-[#A02D22]'
-  },
-  Star: {
-    icon: Star,
-    iconColor: 'text-[#0F3E2E]',
-    bgColor: 'bg-[#EBF3EF]',
-    bgClass: 'bg-[#0F3E2E]'
-  },
-  Award: {
-    icon: Award,
-    iconColor: 'text-[#0F3E2E]',
-    bgColor: 'bg-[#EBF3EF]',
-    bgClass: 'bg-[#0F3E2E]'
-  },
-  Medal: {
-    icon: Medal,
-    iconColor: 'text-[#A02D22]',
-    bgColor: 'bg-[#FCEEEB]',
-    bgClass: 'bg-[#A02D22]'
-  },
-  Leaf: {
-    icon: Leaf,
-    iconColor: 'text-[#0F3E2E]',
-    bgColor: 'bg-[#EBF3EF]',
-    bgClass: 'bg-[#0F3E2E]'
-  }
+  Users: { icon: Users, iconColor: 'text-[#0F3E2E]', bgColor: 'bg-[#EBF3EF]', bgClass: 'bg-[#A02D22]' },
+  PenTool: { icon: PenTool, iconColor: 'text-[#A02D22]', bgColor: 'bg-[#FCEEEB]', bgClass: 'bg-[#0F3E2E]' },
+  Camera: { icon: Camera, iconColor: 'text-[#0F3E2E]', bgColor: 'bg-[#EBF3EF]', bgClass: 'bg-[#0F3E2E]' },
+  Smartphone: { icon: Smartphone, iconColor: 'text-[#A02D22]', bgColor: 'bg-[#FCEEEB]', bgClass: 'bg-[#A02D22]' },
+  Palette: { icon: Palette, iconColor: 'text-[#0F3E2E]', bgColor: 'bg-[#EBF3EF]', bgClass: 'bg-[#0F3E2E]' },
+  HeartHandshake: { icon: HeartHandshake, iconColor: 'text-[#A02D22]', bgColor: 'bg-[#FCEEEB]', bgClass: 'bg-[#A02D22]' },
+  Star: { icon: Star, iconColor: 'text-[#0F3E2E]', bgColor: 'bg-[#EBF3EF]', bgClass: 'bg-[#0F3E2E]' },
+  Award: { icon: Award, iconColor: 'text-[#0F3E2E]', bgColor: 'bg-[#EBF3EF]', bgClass: 'bg-[#0F3E2E]' },
+  Medal: { icon: Medal, iconColor: 'text-[#A02D22]', bgColor: 'bg-[#FCEEEB]', bgClass: 'bg-[#A02D22]' },
+  Leaf: { icon: Leaf, iconColor: 'text-[#0F3E2E]', bgColor: 'bg-[#EBF3EF]', bgClass: 'bg-[#0F3E2E]' }
 };
 
 export default function Volunteer() {
+  const scrollToForm = () => {
+    const formElement = document.getElementById("volunteer-form");
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div>
-      <VolunteerHero />
+      <VolunteerHero onJoinClick={scrollToForm}/>
       <VolunteerSection />
     </div>
   );
@@ -98,6 +42,8 @@ function VolunteerSection() {
   const [why, setWhy] = useState([]);
   const [testimonials, SetTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [fileError, setFileError] = useState('');
 
   useEffect(() => {
     const loadVolunteer = async () => {
@@ -108,9 +54,9 @@ function VolunteerSection() {
           getWhyVolunteer(),
           getTestimonial(),
         ]);
-        setRole(roleData);
-        setWhy(whyData);
-        SetTestimonials(testimonialsData);
+        setRole(roleData || []);
+        setWhy(whyData || []);
+        SetTestimonials(testimonialsData || []);
       } catch (error) {
         console.error("Error fetching volunteer data", error);
       } finally {
@@ -121,373 +67,385 @@ function VolunteerSection() {
     loadVolunteer();
   }, []);
 
+  // ✅ CV সহ Initial State
   const [formData, setFormData] = useState({
     name: '',
     age: '',
     email: '',
-    phone: '',
+    mobile: '',
     location: '',
-    interest: '',
+    interest_area: '',
     experience: '',
-    reason: ''
+    cv: null 
   });
-  const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({
-        name: '',
-        age: '',
-        email: '',
-        phone: '',
-        location: '',
-        interest: '',
-        experience: '',
-        reason: ''
-      });
-    }, 3500);
+  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [mobileError, setMobileError] = useState('');
+
+  // মোবাইল নম্বর ইনপুট হ্যান্ডলার (শুধুমাত্র সংখ্যা এবং ১১ ডিজিট চেক)
+  const handleMobileChange = (e) => {
+    const value = e.target.value;
+    const numericValue = value.replace(/\D/g, '');
+
+    if (numericValue.length > 11) {
+      setMobileError('মোবাইল নম্বর ১১ ডিজিটের বেশি হতে পারবে না।');
+    } else {
+      setMobileError('');
+    }
+
+    setFormData({ ...formData, mobile: numericValue });
   };
 
-  if (loading) return <VolunteerSkeleton />
+  // ফাইল সিলেক্ট হ্যান্ডলার উইথ ভ্যালিডেশন
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files[0];
+    setFileError('');
+
+    if (!selectedFile) return;
+
+    // ফাইল টাইপ ও সাইজ চেক (উদাহরণ: PDF/DOCX এবং সর্বোচ্চ 5MB)
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    const maxSizeInBytes = 5 * 1024 * 1024; // 5MB
+
+    if (!allowedTypes.includes(selectedFile.type)) {
+      setFileError('শুধুমাত্র PDF অথবা Word (.doc/.docx) ফাইল আপলোড করতে পারবেন।');
+      setFormData({ ...formData, cv: null });
+      return;
+    }
+
+    if (selectedFile.size > maxSizeInBytes) {
+      setFileError('ফাইল সাইজ সর্বোচ্চ 5MB হতে পারবে।');
+      setFormData({ ...formData, cv: null });
+      return;
+    }
+
+    setFormData({ ...formData, cv: selectedFile });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (formData.mobile.length !== 11) {
+      setMobileError('অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।');
+      return;
+    }
+
+    if (!formData.cv) {
+      setFileError("অনুগ্রহ করে আপনার সিভি (PDF/Doc) আপলোড করুন।");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const payload = new FormData();
+      payload.append('title', `Volunteer Application - ${formData.name}`); 
+      payload.append('name', formData.name);
+      payload.append('age', formData.age);
+      payload.append('email', formData.email);
+      payload.append('mobile', formData.mobile);
+      payload.append('location', formData.location);
+      payload.append('interest_area', formData.interest_area);
+      payload.append('experience', formData.experience);
+      payload.append('cv', formData.cv);
+
+      const res = await submitVolunteerForm(payload);
+
+      if (res?.status === 200 || res?.status === true || res?.success) {
+        setSubmitted(true);
+        setFormData({
+          name: '',
+          age: '',
+          email: '',
+          mobile: '',
+          location: '',
+          interest_area: '',
+          experience: '',
+          cv: null
+        });
+        setMobileError('');
+        setFileError('');
+
+        setTimeout(() => setSubmitted(false), 4000);
+      } else {
+        setErrorMessage(res?.message || "আবেদন পাঠাতে সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+      }
+    } catch (error) {
+      console.error("Error submitting volunteer form:", error);
+      setErrorMessage("নেটওয়ার্ক সমস্যা অথবা সার্ভারে কোনো জটিলতা তৈরি হয়েছে।");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (errorMessage) {
+      const timer = setTimeout(() => setErrorMessage(null), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [errorMessage]);
+
+  if (loading) return <VolunteerSkeleton />;
 
   return (
-    <section
-      id="volunteer"
-      aria-label="স্বেচ্ছাসেবক হিসেবে যুক্ত হোন"
-      className="bg-[#FBF8F3] text-[#13211C] py-8 sm:py-12 px-4 sm:px-6 md:px-8 font-body-bn selection:bg-[#A02D22] selection:text-white"
-    >
+    <section id="volunteer" className="bg-[#FBF8F3] text-[#13211C] py-8 sm:py-12 px-4 sm:px-6 md:px-8 font-body-bn">
+      
+      {/* 🔔 Modern Floating Toast Notification for Global Errors */}
+      {errorMessage && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-white border-l-4 border-[#A02D22] shadow-2xl rounded-r-xl p-4 max-w-md animate-slide-in">
+          <div className="p-2 bg-[#FCEEEB] rounded-full text-[#A02D22] shrink-0">
+            <AlertCircle className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <h5 className="text-xs font-bold text-[#13211C]">ত্রুটি ঘটেছে!</h5>
+            <p className="text-xs text-[#55625D] mt-0.5">{errorMessage}</p>
+          </div>
+          <button onClick={() => setErrorMessage(null)} className="text-gray-400 hover:text-gray-600 p-1">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       <div className="max-w-[1320px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* LEFT MAIN AREA (8 of 12 columns) */}
+          {/* LEFT SIDE CONTENT */}
           <div className="lg:col-span-8 flex flex-col space-y-10">
-            
-            {/* SECTION 1: Volunteer Roles */}
+            {/* Roles */}
             <div>
               <div className="text-center mb-6">
-                <h2 className="text-base sm:text-xl md:text-[22px] font-bold text-[#13211C] font-serif-bn">
-                  স্বেচ্ছাসেবক হিসেবে যুক্ত হতে পারেন
-                </h2>
-                <div className="flex items-center justify-center gap-1.5 mt-2">
-                  <span className="w-10 h-[1.5px] bg-[#C59B75]/60" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#A02D22]" />
-                  <span className="w-10 h-[1.5px] bg-[#C59B75]/60" />
-                </div>
+                <h2 className="text-base sm:text-xl md:text-[22px] font-bold text-[#13211C]">স্বেচ্ছাসেবক হিসেবে যুক্ত হতে পারেন</h2>
               </div>
-
-              {/* Roles Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {roles.map((role) => {
-                  // Fallback handling if icon key comes as string from backend
                   const iconConfig = typeof role.icon === 'string' ? ICON_MAP[role.icon] : null;
                   const IconComponent = iconConfig ? iconConfig.icon : (role.icon || HelpCircle);
-                  const iconColor = role.iconColor || iconConfig?.iconColor || 'text-[#0F3E2E]';
-                  const bgColor = role.bgColor || iconConfig?.bgColor || 'bg-[#EBF3EF]';
-
                   return (
-                    <div
-                      key={role.id || role.title}
-                      id={`role-${role.id}`}
-                      className="bg-white rounded-xl border border-[#EFEAE1] p-5 shadow-2xs hover:shadow-sm transition-all text-center flex flex-col items-center"
-                    >
-                      <div className={`w-12 h-12 rounded-full ${bgColor} flex items-center justify-center mb-3.5`}>
-                        <IconComponent className={`w-5 h-5 ${iconColor}`} />
+                    <div key={role.id || role.title} className="bg-white rounded-xl border border-[#EFEAE1] p-5 text-center flex flex-col items-center">
+                      <div className={`w-12 h-12 rounded-full ${iconConfig?.bgColor || 'bg-[#EBF3EF]'} flex items-center justify-center mb-3.5`}>
+                        <IconComponent className={`w-5 h-5 ${iconConfig?.iconColor || 'text-[#0F3E2E]'}`} />
                       </div>
-                      <h3 className="text-[15px] sm:text-base font-bold text-[#13211C] font-serif-bn">
-                        {role.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs text-[#55625D] font-body-bn leading-relaxed">
-                        {role.description}
-                      </p>
+                      <h3 className="text-[15px] font-bold">{role.title}</h3>
+                      <p className="mt-1.5 text-xs text-[#55625D]">{role.description}</p>
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* SECTION 2: Why Volunteer? */}
+            {/* Why Join */}
             <div>
               <div className="text-center mb-6">
-                <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-[#13211C] font-serif-bn">
-                  কেন স্বেচ্ছাসেবক হবেন?
-                </h2>
-                <div className="flex items-center justify-center gap-1.5 mt-2">
-                  <span className="w-8 h-[1.5px] bg-[#C59B75]/60" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#A02D22]" />
-                  <span className="w-8 h-[1.5px] bg-[#C59B75]/60" />
-                </div>
+                <h2 className="text-lg sm:text-xl font-bold">কেন স্বেচ্ছাসেবক হবেন?</h2>
               </div>
-
-              {/* 5-Column Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
                 {why.map((item) => {
                   const iconConfig = typeof item.icon === 'string' ? ICON_MAP[item.icon] : null;
                   const IconComponent = iconConfig ? iconConfig.icon : (item.icon || HelpCircle);
-                  const bgClass = item.bgClass || iconConfig?.bgClass || 'bg-[#0F3E2E]';
-
                   return (
-                    <div
-                      key={item.id || item.title}
-                      id={`benefit-${item.id}`}
-                      className="bg-white rounded-xl border border-[#EFEAE1] p-4 text-center flex flex-col items-center shadow-2xs"
-                    >
-                      <div className={`w-10 h-10 rounded-full ${bgClass} flex items-center justify-center text-white mb-3 shadow-xs`}>
+                    <div key={item.id || item.title} className="bg-white rounded-xl border border-[#EFEAE1] p-4 text-center flex flex-col items-center">
+                      <div className={`w-10 h-10 rounded-full ${iconConfig?.bgClass || 'bg-[#0F3E2E]'} flex items-center justify-center text-white mb-3`}>
                         <IconComponent className="w-4 h-4" />
                       </div>
-                      <h3 className="text-xs sm:text-[13px] font-bold text-[#13211C] font-serif-bn">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-[11px] text-[#63706A] font-body-bn leading-snug">
-                        {item.description}
-                      </p>
+                      <h3 className="text-xs font-bold">{item.title}</h3>
+                      <p className="mt-1 text-[11px] text-[#63706A]">{item.description}</p>
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* SECTION 3: Volunteer Testimonials */}
+            {/* Testimonials */}
             <div>
               <div className="text-center mb-6">
-                <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-[#13211C] font-serif-bn">
-                  স্বেচ্ছাসেবকদের কথা
-                </h2>
-                <div className="flex items-center justify-center gap-1.5 mt-2">
-                  <span className="w-8 h-[1.5px] bg-[#C59B75]/60" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#A02D22]" />
-                  <span className="w-8 h-[1.5px] bg-[#C59B75]/60" />
-                </div>
+                <h2 className="text-lg sm:text-xl font-bold">স্বেচ্ছাসেবকদের কথা</h2>
               </div>
-
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {testimonials.map((t) => (
-                  <div
-                    key={t.id}
-                    id={`testimonial-card-${t.id}`}
-                    className="bg-white rounded-xl border border-[#EFEAE1] p-4.5 shadow-2xs flex flex-col justify-between"
-                  >
-                    <div>
-                      <span className="text-2xl font-serif text-[#A02D22] leading-none block select-none">
-                        “
-                      </span>
-                      <p className="text-xs text-[#55625D] font-body-bn leading-relaxed mt-1">
-                        {t.quote}
-                      </p>
-                    </div>
-
+                  <div key={t.id} className="bg-white rounded-xl border border-[#EFEAE1] p-4.5 flex flex-col justify-between">
+                    <p className="text-xs text-[#55625D]">“{t.quote}”</p>
                     <div className="flex items-center gap-2.5 mt-4 pt-3 border-t border-[#F2ECE1]">
-                      <img
-                        src={t.image}
-                        alt={t.name}
-                        className="w-8 h-8 rounded-full object-cover bg-gray-100 shrink-0"
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-[#13211C] font-serif-bn truncate">
-                          {t.name}
-                        </h4>
-                        <p className="text-[10px] text-[#7C8883] font-body-bn truncate">
-                          {t.role}
-                        </p>
+                      <img loading="lazy" decoding="async" src={t.image} alt={t.name} className="w-8 h-8 rounded-full object-cover" />
+                      <div>
+                        <h4 className="text-xs font-bold">{t.name}</h4>
+                        <p className="text-[10px] text-[#7C8883]">{t.role}</p>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-
-              <div className="flex items-center justify-center gap-1.5 mt-4">
-                <span className="w-2 h-2 rounded-full bg-[#A02D22]" />
-                <span className="w-2 h-2 rounded-full bg-gray-300" />
-                <span className="w-2 h-2 rounded-full bg-gray-300" />
-                <span className="w-2 h-2 rounded-full bg-gray-300" />
-              </div>
             </div>
-
           </div>
 
-          {/* RIGHT SIDEBAR: APPLICATION FORM */}
-          <aside className="lg:col-span-4">
-            <div className="bg-white rounded-2xl border border-[#EFEAE1] p-5 sm:p-6 shadow-xs">
-              
-              <div className="text-center mb-5">
-                <h3 className="text-lg sm:text-xl font-bold text-[#13211C] font-serif-bn">
-                  আবেদন ফরম
-                </h3>
-                <div className="flex items-center justify-center gap-1 mt-1.5">
-                  <span className="w-6 h-[1.5px] bg-[#C59B75]/60" />
-                  <span className="w-1 h-1 rounded-full bg-[#A02D22]" />
-                  <span className="w-6 h-[1.5px] bg-[#C59B75]/60" />
-                </div>
-              </div>
+          {/* RIGHT SIDEBAR: FORM */}
+          <aside className="lg:col-span-4" id="volunteer-form">
+            <div className="bg-white rounded-2xl border border-[#EFEAE1] p-5 sm:p-6 shadow-sm">
+              <h3 className="text-lg font-bold text-center mb-5">আবেদন ফরম</h3>
 
               {submitted ? (
                 <div className="py-10 text-center space-y-3">
                   <CheckCircle2 className="w-12 h-12 text-[#0F3E2E] mx-auto animate-bounce" />
-                  <h4 className="text-base font-bold font-serif-bn text-[#0F3E2E]">
-                    আবেদন সফলভাবে গ্রহণ করা হয়েছে!
-                  </h4>
-                  <p className="text-xs text-[#55625D] font-body-bn leading-relaxed px-4">
-                    ধন্যবাদ। আমাদের টিম শীঘ্রই আপনার সাথে ইমেইল ও ফোনে যোগাযোগ করবে।
-                  </p>
+                  <h4 className="text-base font-bold text-[#0F3E2E]">আবেদন সফলভাবে গ্রহণ করা হয়েছে!</h4>
+                  <p className="text-xs text-[#55625D]">ধন্যবাদ। আমাদের টিম শীঘ্রই যোগাযোগ করবে।</p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-3.5">
-                  
                   <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      নাম <span className="text-[#A02D22]">*</span>
-                    </label>
+                    <label className="block text-xs font-semibold mb-1">নাম *</label>
                     <input
-                      type="text"
-                      required
-                      placeholder="আপনার পূর্ণ নাম লিখুন"
+                      type="text" required placeholder="আপনার পূর্ণ নাম"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] placeholder-gray-400 focus:outline-none focus:border-[#0F3E2E]"
+                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0F3E2E]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      বয়স <span className="text-[#A02D22]">*</span>
-                    </label>
+                    <label className="block text-xs font-semibold mb-1">বয়স *</label>
                     <input
-                      type="text"
-                      required
-                      placeholder="আপনার বয়স লিখুন"
+                      type="number" required placeholder="আপনার বয়স"
                       value={formData.age}
                       onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] placeholder-gray-400 focus:outline-none focus:border-[#0F3E2E]"
+                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0F3E2E]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      ইমেইল <span className="text-[#A02D22]">*</span>
-                    </label>
+                    <label className="block text-xs font-semibold mb-1">ইমেইল *</label>
                     <input
-                      type="email"
-                      required
-                      placeholder="আপনার ইমেইল লিখুন"
+                      type="email" required placeholder="আপনার ইমেইল"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] placeholder-gray-400 focus:outline-none focus:border-[#0F3E2E]"
+                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0F3E2E]"
                     />
                   </div>
 
+                  {/* মোবাইল নম্বর ইনপুট ও রেড টেক্সট এরর */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      মোবাইল নম্বর <span className="text-[#A02D22]">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="আপনার মোবাইল নম্বর লিখুন"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] placeholder-gray-400 focus:outline-none focus:border-[#0F3E2E]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      অবস্থান <span className="text-[#A02D22]">*</span>
-                    </label>
+                    <label className="block text-xs font-semibold mb-1">মোবাইল নম্বর *</label>
                     <input
                       type="text"
+                      inputMode="numeric"
                       required
-                      placeholder="আপনার শহর / এলাকা লিখুন"
+                      placeholder="আপনার ১১ ডিজিটের মোবাইল নম্বর"
+                      value={formData.mobile}
+                      onChange={handleMobileChange}
+                      className={`w-full bg-[#FAF8F5] border rounded-lg px-3 py-2 text-xs focus:outline-none transition-colors ${
+                        mobileError ? 'border-[#A02D22] focus:border-[#A02D22]' : 'border-[#E2DDD3] focus:border-[#0F3E2E]'
+                      }`}
+                    />
+                    {mobileError && (
+                      <p className="text-[11px] text-[#A02D22] mt-1 font-medium flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3 shrink-0" />
+                        <span>{mobileError}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">ঠিকানা *</label>
+                    <input
+                      type="text" required placeholder="আপনার এলাকা"
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] placeholder-gray-400 focus:outline-none focus:border-[#0F3E2E]"
+                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0F3E2E]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      আগ্রহের ক্ষেত্র <span className="text-[#A02D22]">*</span>
-                    </label>
+                    <label className="block text-xs font-semibold mb-1">আগ্রহের ক্ষেত্র *</label>
                     <div className="relative">
                       <select
                         required
-                        value={formData.interest}
-                        onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] appearance-none focus:outline-none focus:border-[#0F3E2E] cursor-pointer"
+                        value={formData.interest_area}
+                        onChange={(e) => setFormData({ ...formData, interest_area: e.target.value })}
+                        className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs appearance-none focus:outline-none focus:border-[#0F3E2E]"
                       >
                         <option value="">একটি ক্ষেত্র নির্বাচন করুন</option>
-                        <option value="event">ইভেন্ট ম্যানেজমেন্ট</option>
-                        <option value="writing">কনটেন্ট রাইটিং</option>
-                        <option value="media">ফটোগ্রাফি ও ভিডিও</option>
-                        <option value="social">সোশ্যাল মিডিয়া</option>
-                        <option value="design">গ্রাফিক ডিজাইন</option>
-                        <option value="outreach">কমিউনিটি আউটরিচ</option>
+                        <option value="Education">Education</option>
+                        <option value="Event Management">Event Management</option>
+                        <option value="Content Writing">Content Writing</option>
+                        <option value="Photography & Media">Photography & Media</option>
+                        <option value="Social Media">Social Media</option>
+                        <option value="Graphic Design">Graphic Design</option>
+                        <option value="Community Outreach">Community Outreach</option>
                       </select>
                       <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      অভিজ্ঞতা (যদি থাকে)
-                    </label>
+                    <label className="block text-xs font-semibold mb-1">অভিজ্ঞতা (যদি থাকে)</label>
                     <input
-                      type="text"
-                      placeholder="আপনার অভিজ্ঞতা লিখুন"
+                      type="text" placeholder="আপনার অভিজ্ঞতা"
                       value={formData.experience}
                       onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] placeholder-gray-400 focus:outline-none focus:border-[#0F3E2E]"
+                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0F3E2E]"
                     />
                   </div>
 
+                  {/* 📄 Modern CV Upload Box with Clear Error Display */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#13211C] font-serif-bn mb-1">
-                      আপনি কেন আমাদের সঙ্গে যুক্ত হতে চান? <span className="text-[#A02D22]">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="আপনার উত্তর লিখুন"
-                      value={formData.reason}
-                      onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#E2DDD3] rounded-lg px-3 py-2 text-xs font-body-bn text-[#13211C] placeholder-gray-400 focus:outline-none focus:border-[#0F3E2E]"
-                    />
+                    <label className="block text-xs font-semibold mb-1">সিভি আপলোড করুন (PDF/Doc) *</label>
+                    <div className="relative">
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        onChange={handleFileChange}
+                        className="hidden"
+                        id="cv-upload"
+                      />
+                      <label
+                        htmlFor="cv-upload"
+                        className={`w-full bg-[#FAF8F5] border rounded-lg px-3 py-2 text-xs flex items-center justify-between cursor-pointer transition-all ${
+                          fileError 
+                            ? 'border-[#A02D22] bg-[#FCEEEB]/30' 
+                            : formData.cv 
+                            ? 'border-[#0F3E2E] bg-[#EBF3EF]/40' 
+                            : 'border-[#E2DDD3] hover:bg-[#f4efe8]'
+                        }`}
+                      >
+                        <span className={`truncate ${formData.cv ? 'text-[#0F3E2E] font-medium' : 'text-gray-500'}`}>
+                          {formData.cv ? formData.cv.name : "সিভি ফাইল নির্বাচন করুন"}
+                        </span>
+                        {formData.cv ? (
+                          <FileText className="w-4 h-4 text-[#0F3E2E] shrink-0 ml-2" />
+                        ) : (
+                          <Upload className="w-4 h-4 text-gray-400 shrink-0 ml-2" />
+                        )}
+                      </label>
+                    </div>
+
+                    {/* মডার্ন ফাইল এরর মেসেজ */}
+                    {fileError && (
+                      <p className="text-[11px] text-[#A02D22] mt-1 font-medium flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3 shrink-0" />
+                        <span>{fileError}</span>
+                      </p>
+                    )}
                   </div>
 
                   <button
                     type="submit"
-                    id="submit-volunteer-application"
-                    className="w-full mt-2 bg-[#0F3E2E] hover:bg-[#0A2E22] active:bg-[#072017] text-[#FFFFFF] py-2.5 px-4 rounded-lg font-serif-bn font-semibold text-xs sm:text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+                    disabled={isSubmitting || !!mobileError}
+                    className="w-full mt-2 bg-[#0F3E2E] hover:bg-[#0A2E22] text-[#FFFFFF] py-2.5 px-4 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-all"
                   >
-                    <span>আবেদন করুন</span>
-                    <ArrowRight className="w-4 h-4" />
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>আবেদন জমা হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>আবেদন করুন</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
                 </form>
               )}
-
-              <div className="mt-5 pt-4 border-t border-[#F2ECE1] flex items-start gap-3 bg-[#FAF8F5] p-3 rounded-lg">
-                <div className="p-1.5 bg-[#FCEEEB] text-[#A02D22] rounded-md shrink-0 mt-0.5">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#13211C] font-serif-bn">
-                    প্রশ্ন আছে?
-                  </h4>
-                  <p className="text-[11px] text-[#55625D] font-body-bn mt-0.5">
-                    আমাদের লিখুন:{' '}
-                    <a
-                      href="mailto:volunteer@banglasahitya.org"
-                      className="text-[#A02D22] hover:underline font-medium break-all"
-                    >
-                      volunteer@banglasahitya.org
-                    </a>
-                  </p>
-                </div>
-              </div>
-
             </div>
           </aside>
 

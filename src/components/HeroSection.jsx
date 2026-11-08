@@ -2,9 +2,10 @@ import { Calendar, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getHomeHero } from '../services/api';
 import HeroSkeleton from '../loader/HeroSkeleton';
+import { Link } from "react-router";
 
 
-export default function HeroSection() {
+export default function HeroSection({onEventsClick}) {
   const [hero, setHero] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -64,18 +65,22 @@ export default function HeroSection() {
             {/* CTA Buttons */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
               {/* Primary Button */}
-              <button
+              <Link to="/events">
+                  <button
                 type="button"
-                className="inline-flex items-center gap-2 bg-[#c81e1e] hover:bg-[#a61717] text-white font-medium px-6 py-3 rounded-lg shadow-sm transition-colors duration-200"
+                className="inline-flex items-center gap-2 bg-[#c81e1e] hover:bg-[#a61717] text-white font-medium px-6 py-3 rounded-lg shadow-sm transition-colors duration-200 cursor-pointer"
               >
                 <span>ইভেন্টসসমূহ দেখুন</span>
                 <Calendar className="w-5 h-5" />
               </button>
+                 
+              </Link>
 
               {/* Secondary Button */}
               <button
                 type="button"
-                className="inline-flex items-center gap-2 bg-transparent border-2 border-[#c81e1e] text-[#c81e1e] hover:bg-red-50 font-medium px-6 py-3 rounded-lg transition-colors duration-200"
+                onClick={onEventsClick}
+                className="cursor-pointer inline-flex items-center gap-2 bg-transparent border-2 border-[#c81e1e] text-[#c81e1e] hover:bg-red-50 font-medium px-6 py-3 rounded-lg transition-colors duration-200"
               >
                 <span>আরও জানুন</span>
                 <Info className="w-5 h-5" />
@@ -87,10 +92,10 @@ export default function HeroSection() {
           {/* Right Image Column */}
           <div className="lg:col-span-7 flex justify-center lg:justify-end items-center relative">
             <div className="w-full max-w-2xl relative">
-              <img
+              <img fetchPriority="high" decoding="async"
                 src={hero.image} 
                 alt="বাংলা ভাষা ও সাহিত্য উদযাপন"
-                className="w-full h-auto object-contain mix-blend-multiply"
+                className="w-full h-auto object-contain"
               />
             </div>
           </div>

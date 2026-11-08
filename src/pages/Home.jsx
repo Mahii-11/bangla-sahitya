@@ -12,27 +12,36 @@ export default function App() {
   const [isEventDetailsModalOpen, setIsEventDetailsModalOpen] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
 
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+ 
+const scrollToSection = (id) => {
+  const el = document.getElementById(id);
+  if (el) {
+   
+    const elementPosition = el.getBoundingClientRect().top + window.pageYOffset;
+    const offsetPosition = elementPosition; 
+
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: 'smooth'
+    });
+  }
   };
+  
 
   return (
-    <div className="min-h-screen bg-[#F7F6F1] text-[#13211C] flex flex-col selection:bg-[#A02D22] selection:text-white font-body-bn antialiased">
+    <div className="min-h-screen bg-[#F7F6F1] text-[#13211C] flex flex-col selection:bg-[#A02D22] selection:text-white font-body-bn antialiased scroll-smooth">
       
       <main className="flex-grow">
-        {/* 1. Hero Section */}
+       
         <HeroSection
-          onEventsClick={() => scrollToSection('events')}
+          onEventsClick={() => scrollToSection('event')}
           onAboutClick={() => setIsEventDetailsModalOpen(true)}
         />
 
-        {/* 2. 5-Column Features & Values Bar */}
+      
         <FeaturesBar />
 
-        {/* 3. Main Event Highlight (Washington DC 2027) */}
+        
         <MainEventSection
           onSaveDateClick={() => setIsSaveDateModalOpen(true)}
           onEventDetailsClick={() => setIsEventDetailsModalOpen(true)}

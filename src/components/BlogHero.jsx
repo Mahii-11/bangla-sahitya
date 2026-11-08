@@ -4,7 +4,7 @@ import { getBlogHero } from '../services/api';
 import { useEffect, useState } from 'react';
 
 
-export default function BlogHero() {
+export default function BlogHero({onEnterestContact}) {
 
    const [hero, setHero] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -71,8 +71,9 @@ export default function BlogHero() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               {/* Primary Button */}
               <button
+                onClick={onEnterestContact}
                 type="button"
-                className="inline-flex items-center text-sm gap-2 bg-[#c81e1e] hover:bg-[#a61717] text-white font-medium px-6 py-3 rounded-lg shadow-sm transition-colors duration-200"
+                className="cursor-pointer inline-flex items-center text-sm gap-2 bg-[#c81e1e] hover:bg-[#a61717] text-white font-medium px-6 py-3 rounded-lg shadow-sm transition-colors duration-200"
               >
                 <span>{hero.button_text}</span>
                 <ChevronDown className="w-4 h-4" />
@@ -84,10 +85,10 @@ export default function BlogHero() {
           {/* Right Image Column */}
           <div className="lg:col-span-7 flex justify-center lg:justify-end items-center relative">
             <div className="w-full max-w-2xl relative">
-              <img
+              <img fetchPriority="high" decoding="async"
                 src={hero.image || "/images/hero.jpg"}
                 alt="বাংলা ভাষা ও সাহিত্য উদযাপন"
-                className="w-full h-auto  object-cover mix-blend-multiply"
+                className="w-full h-auto  object-cover"
                 onError={(e) => {
                 e.currentTarget.src = "/images/hero.jpg"; 
                 }}

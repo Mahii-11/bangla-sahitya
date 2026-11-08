@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Link } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
@@ -16,9 +16,35 @@ import {
   Info
 } from 'lucide-react';
 import { NAV_LINKS } from '../data/content';
+import { getSettings } from '../services/api';
+import HeaderSkeleton from '../loader/HeaderSkeleton';
 
 export const Header = ({ onJoinClick }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [settings, setSettings] = useState(null);
+    const [loading, setLoading] = useState(true);
+  
+    useEffect(() => {
+      const loadSettings = async () => {
+        try {
+          setLoading(true);
+          const data = await getSettings();
+          setSettings(data);
+        } catch (error) {
+          console.error("Error loading Settings Data", error);
+        } finally {
+          setLoading(false);
+        }
+      };
+      loadSettings();
+    }, []);
+
+
+   if (loading) return <HeaderSkeleton />
+
+
+
+
 
   const getNavIcon = (to, isActive) => {
     const iconClass = `w-5 h-5 flex-shrink-0 ${isActive ? 'text-[#A02D22]' : 'text-[#13211C]/70'}`;
@@ -33,6 +59,8 @@ export const Header = ({ onJoinClick }) => {
       case '/blogs':
       case '/blog':
         return <FileText className={iconClass} />;
+      case '/lifestyle':
+        return <Sparkles className={iconClass} />;
       case '/#sponsor':
       case '/sponsor':
         return <HeartHandshake className={iconClass} />;
@@ -203,7 +231,7 @@ export const Header = ({ onJoinClick }) => {
           {/* Logo Section */}
           <Link to="/" className="flex items-center group cursor-pointer flex-shrink-0" id="brand-logo-link">
             <img 
-              src="/images/logo.png" 
+              src={settings?.logo} 
               alt="Jaipur Literature Festival Logo" 
               className="h-20 md:h-24 lg:h-32 w-auto object-contain drop-shadow-md" 
             />
@@ -240,13 +268,15 @@ export const Header = ({ onJoinClick }) => {
 
           {/* Right: CTA Action Button */}
           <div className="hidden sm:flex items-center flex-shrink-0 ml-1">
-            <button
+             <Link to="/sponsor">
+                 <button
               id="header-join-button"
               onClick={onJoinClick}
               className="bg-[#A02D22] hover:bg-[#8B2319] active:bg-[#741C14] text-white px-2.5 md:px-3 lg:px-4 py-2 rounded-[8px] font-serif-bn font-semibold text-[11px] md:text-[12px] shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer whitespace-nowrap"
             >
               যোগ দিন
             </button>
+             </Link>
           </div>
 
           {/* Mobile Menu Controls */}

@@ -2,12 +2,13 @@ import { BookOpen, Users, Mic, Sparkles, Globe } from 'lucide-react';
 
 export const NAV_LINKS = [
   { label: 'হোম', to: '/' },
-  { label: 'আমাদের সম্পর্কে', to: '/about' },
+  { label: 'আমাদের কথা', to: '/about' },
   { label: 'ইভেন্টসমূহ', to: '/events' },
   { label: 'ব্লগ', to: '/blogs' },
-  { label: 'হন স্পন্সর', to: '/sponsor' },
+  { label: 'জীবনধারা', to: '/lifestyle' },
+  { label: 'স্পন্সর হোন', to: '/sponsor' },
   { label: 'স্বেচ্ছাসেবী হন', to: '/volunteer' },
-  { label: 'যোগাযোগ করুন', to: '/contact' },
+  { label: 'যোগাযোগ', to: '/contact' },
 ];
 
 export const FEATURES_DATA = [

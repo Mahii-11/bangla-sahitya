@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import AboutTopsection from "../components/AboutTopsection";
 import { useEffect, useState } from "react";
-import { getAbountFooter,  getAboutTeam, getAboutValue } from "../services/api";
+import {  getAboutFooter, getAboutTeam, getAboutValue } from "../services/api";
 import AboutSkeleton from "../loader/AboutSkeleton";
-
+import {Link} from "react-router"
 
 
 
@@ -56,7 +56,7 @@ useEffect(() => {
         getAboutValue(),
         getAboutTeam(), 
       ]);
-
+      console.log("team data", teamData)
       setAbout(aboutData);
       setTeam(teamData);
     } catch (error) {
@@ -127,7 +127,7 @@ useEffect(() => {
                 className="bg-[#F3EFEA] border border-[#E8E1D5] rounded-xl p-4 flex flex-col items-center text-center space-y-3 shadow-sm hover:shadow-md transition-shadow"
               >
                 <div className="w-full h-48 overflow-hidden rounded-lg bg-gray-200">
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     src={member.image} 
                     alt={member.name} 
                     className="w-full h-full object-cover object-center"
@@ -201,7 +201,7 @@ function ActionButtonSkeleton() {
     const loadHero = async () => {
       try {
         setLoading(true);
-        const res = await getAbountFooter();
+        const res = await getAboutFooter();
        // console.log("About Footer",res);
         setFooter(res);
       } catch (error) {
@@ -230,10 +230,10 @@ function ActionButtonSkeleton() {
       {footer.image && (
         <div className="absolute inset-0 z-0 select-none">
           <div className="relative w-full h-full flex items-center justify-center">
-            <img
+            <img loading="lazy" decoding="async"
               src={footer?.image}
               alt={footer.title || 'সাহিত্য ও সংস্কৃতি ব্যানার'}
-              className="w-full h-full pointer-events-none object-cover sm:object-center"
+              className="w-full h-full pointer-events-none  sm:object-center"
               loading="lazy"
             />
           </div>
@@ -256,12 +256,14 @@ function ActionButtonSkeleton() {
 
           {/* Dynamic Button */}
           <div className="pt-2 sm:pt-4">
-            <button
+            <Link to="/volunteer" >
+                <button
               id="action-banner-btn"
               className="bg-[#a51d1d] hover:bg-[#881717] text-white text-xs sm:text-base font-semibold px-5 sm:px-7 py-2.5 sm:py-3 rounded-xl shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer font-serif-bn"
             >
               {footer?.buttonText || 'যোগ দিন আমাদের সাথে'}
             </button>
+             </Link>
           </div>
 
         </div>

@@ -1,9 +1,10 @@
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { getBlogPost } from '../services/api';
+import { getHomeBlogPost } from '../services/api';
 import { Link } from 'react-router';
 import BlogSkeleton from '../loader/BlogSkeleton';
 
+import { handleImgError } from "../utils/imageFallback";
 export const BlogSection = ({ onPostSelect }) => {
 
   const [blog, setBlog] = useState([]);
@@ -13,7 +14,7 @@ export const BlogSection = ({ onPostSelect }) => {
       const loadHero = async () => {
         try {
           setLoading(true);
-          const data = await getBlogPost();
+          const data = await getHomeBlogPost();
           setBlog(data);
         } catch (error) {
           console.error("Error loading About Hero data", error);
@@ -69,14 +70,13 @@ export const BlogSection = ({ onPostSelect }) => {
               className="bg-white rounded-sm border border-[#13211C]/10 p-3.5 sm:p-4 shadow-2xs hover:shadow-xs transition-all duration-200 flex flex-col cursor-pointer group"
             >
               {/* Card Image Thumbnail */}
-              <div className="h-[140px] sm:h-[150px] w-full bg-[#13211C]/5 rounded-xs overflow-hidden mb-3 relative">
-                <img
-                  src={post.image || 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&q=80&w=600'}
+              <div className="h-[180px] sm:h-[190px] w-full bg-[#13211C]/5 rounded-xs overflow-hidden mb-3 relative">
+                <img loading="lazy" decoding="async"
+                  src={post.image}
+                  onError={handleImgError}
                   alt={post.title}
-                  loading="lazy"
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
 
               {/* Card Body */}
@@ -98,10 +98,14 @@ export const BlogSection = ({ onPostSelect }) => {
 
                 {/* Card Footer: Date & Read More */}
                 <div className="mt-3 pt-2 border-t border-[#13211C]/10 flex items-center justify-between text-[10px] text-[#13211C]/60 font-body-bn">
-                  <span>{post.date}</span>
-                  <span className="font-bold text-[#A02D22] group-hover:underline flex items-center gap-1">
-                    আরও পড়ুন <span>→</span>
-                  </span>
+                 <Link
+                              to={`/blog/${post.slug || post.id}`}
+                              id={`read-more-${post.id}`}
+                              className="text-[#A02D22] font-semibold flex items-center gap-0.5 hover:underline"
+                            >
+                            <span className='text-[12px]'>বিস্তারিত পড়ুন</span>
+                             <span className="text-[10px] leading-none">→</span>
+                              </Link>
                 </div>
               </div>
             </motion.article>
